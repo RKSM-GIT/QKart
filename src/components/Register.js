@@ -2,11 +2,7 @@ import { Button, CircularProgress, Stack, TextField } from "@mui/material";
 import { Box } from "@mui/system";
 import axios from "axios";
 import { useSnackbar } from "notistack";
-<<<<<<< ours
-import React, { useEffect, useState } from "react";
-=======
 import React, { useState } from "react";
->>>>>>> theirs
 import { config } from "../App";
 import Footer from "./Footer";
 import Header from "./Header";
@@ -15,6 +11,7 @@ import { useHistory, Link } from "react-router-dom";
 
 const Register = () => {
   const { enqueueSnackbar } = useSnackbar();
+  const history = useHistory();
 
   const [registerFormData, setRegisterFormData] = useState({
     username: "",
@@ -54,7 +51,6 @@ const Register = () => {
    *      "message": "Username is already taken"
    * }
    */
-<<<<<<< ours
    const register = async (formData) => {
     if (!validateInput(formData)) {
       return;
@@ -71,8 +67,8 @@ const Register = () => {
       };
   
       const response = await axios.post(fullApi, payload);
-  
       enqueueSnackbar("Registered successfully", { variant: "success" });
+      history.push("/login");
     } catch (err) {
       if (err?.response) {
         if (err.response.status === 400 && err.response.data?.message) {
@@ -95,11 +91,6 @@ const Register = () => {
   };
 
   // TODO: CRIO_TASK_MODULE_REGISTER - Implement user input validation logic
-=======
-  const register = async (formData) => {
-  };
-
->>>>>>> theirs
   /**
    * Validate the input values so that any bad or illegal values are not passed to the backend.
    *
@@ -118,7 +109,6 @@ const Register = () => {
    * -    Check that confirmPassword field has the same value as password field - Passwords do not match
    */
   const validateInput = (data) => {
-    // enqueueSnackbar("Rfdsf", { variant: "warn" });
     if(data.username === "") {
       enqueueSnackbar("Username is a required field", { variant: "warn" });
       return false;
@@ -180,7 +170,6 @@ const Register = () => {
             name="confirmPassword"
             type="password"
             fullWidth
-<<<<<<< ours
             value={ registerFormData.confirmPassword }
             onChange={(e) => handleFormChange("confirmPassword", e.target.value)}
           />
@@ -202,14 +191,7 @@ const Register = () => {
           }
           <p className="secondary-action">
             Already have an account?{" "}
-             <a className="link" href="#">
-              Login here
-             </a>
-=======
-          />
-          <p className="secondary-action">
-            Already have an account?{" "}
->>>>>>> theirs
+            <Link to="/login" className="link">Login here</Link>
           </p>
         </Stack>
       </Box>

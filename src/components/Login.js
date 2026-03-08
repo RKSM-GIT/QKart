@@ -11,6 +11,21 @@ import "./Login.css";
 
 const Login = () => {
   const { enqueueSnackbar } = useSnackbar();
+  const history = useHistory();
+
+  const [loginFormData, setLoginFormData] = useState({
+    username: "",
+    password: "",
+  });
+
+  const [isLoading, setIsLoading] = useState(false);
+
+  function handleFormChange(key, value) {
+    setLoginFormData({
+      ...loginFormData,
+      [key]: value,
+    });
+  }
 
   // TODO: CRIO_TASK_MODULE_LOGIN - Fetch the API response
   /**
@@ -38,6 +53,47 @@ const Login = () => {
    *
    */
   const login = async (formData) => {
+    if (!validateInput(formData)) {
+      return;
+    }
+  
+    const fullApi = config.endpoint + "/auth/login";
+  
+    try {
+      setIsLoading(true);
+  
+      const payload = {
+        username: formData.username,
+        password: formData.password,
+      };
+  
+      const response = await axios.post(fullApi, payload);
+  
+      enqueueSnackbar("Logged in successfully", { variant: "success" });
+
+      console.log(response);
+      persistLogin(response.data.token, response.data.username, response.data.balance);
+
+      history.push("/");
+    } catch (err) {
+      if (err?.response) {
+        if (err.response.status === 400 && err.response.data?.message) {
+          enqueueSnackbar(err.response.data.message, { variant: "error" });
+        } else {
+          enqueueSnackbar(
+            "Something went wrong. Check that the backend is running, reachable and returns valid JSON.",
+            { variant: "error" }
+          );
+        }
+      } else {
+        enqueueSnackbar(
+          "Something went wrong. Check that the backend is running, reachable and returns valid JSON.",
+          { variant: "error" }
+        );
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   // TODO: CRIO_TASK_MODULE_LOGIN - Validate the input
@@ -56,6 +112,15 @@ const Login = () => {
    * -    Check that password field is not an empty value - "Password is a required field"
    */
   const validateInput = (data) => {
+    if(data.username === "") {
+      enqueueSnackbar("Username is a required field", { variant: "warn" });
+      return false;
+    } else if(data.password === "") {
+      enqueueSnackbar("Password is a required field", { variant: "warn" });
+      return false;
+    }
+
+    return true;
   };
 
   // TODO: CRIO_TASK_MODULE_LOGIN - Persist user's login information
@@ -75,6 +140,9 @@ const Login = () => {
    * -    `balance` field in localStorage can be used to store the balance amount in the user's wallet
    */
   const persistLogin = (token, username, balance) => {
+    localStorage.setItem("token", token);
+    localStorage.setItem("username", username);
+    localStorage.setItem("balance", balance);
   };
 
   return (
@@ -87,6 +155,49 @@ const Login = () => {
       <Header hasHiddenAuthButtons />
       <Box className="content">
         <Stack spacing={2} className="form">
+          <h2 className="title">Login</h2>
+          <TextField
+            id="username"
+            label="Username"
+            variant="outlined"
+            title="Username"
+            name="username"
+            placeholder="Enter Username"
+            value={ loginFormData.username }
+            onChange={(e) => handleFormChange("username", e.target.value)}
+            fullWidth
+          />
+          <TextField
+            id="password"
+            variant="outlined"
+            label="Password"
+            name="password"
+            type="password"
+            fullWidth
+            placeholder="Enter a password with minimum 6 characters"
+            value={ loginFormData.password }
+            onChange={(e) => handleFormChange("password", e.target.value)}
+          />
+          {!isLoading &&
+           <Button className="button" variant="contained" onClick={() => login(loginFormData)}>
+            LOGIN TO QKART
+           </Button>
+          }
+          {isLoading &&
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <CircularProgress />
+            </Box>
+          }
+          <p className="secondary-action">
+            Don't have an account?{" "}
+              <Link to="/register" className="link">Register now</Link>
+          </p>
         </Stack>
       </Box>
       <Footer />

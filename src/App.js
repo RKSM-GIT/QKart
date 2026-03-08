@@ -5,14 +5,18 @@ import Login from "./components/Login";
 import Products from "./components/Products";
 
 export const config = {
-  // endpoint: `http://${ipConfig.workspaceIp}:8082/api/v1`,
+  endpoint: `http://${ipConfig.workspaceIp}:8082/api/v1`,
 };
 
 function App() {
   return (
     <div className="App">
-      {/* TODO: CRIO_TASK_MODULE_LOGIN - To add configure routes and their mapping */}
-      <Register />
+      {/* DONE: CRIO_TASK_MODULE_LOGIN - To add configure routes and their mapping */}
+      <Switch>
+        <Route exact path="/" component={Products} />
+        <Route path="/login" component={Login} />
+        <Route path="/register" component={Register} />
+       </Switch>
     </div>
   );
 }
