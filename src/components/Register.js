@@ -2,7 +2,7 @@ import { Button, CircularProgress, Stack, TextField } from "@mui/material";
 import { Box } from "@mui/system";
 import axios from "axios";
 import { useSnackbar } from "notistack";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { config } from "../App";
 import Footer from "./Footer";
 import Header from "./Header";
@@ -11,6 +11,20 @@ import "./Register.css";
 const Register = () => {
   const { enqueueSnackbar } = useSnackbar();
 
+  const [registerFormData, setRegisterFormData] = useState({
+    username: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  const [isLoading, setIsLoading] = useState(false);
+
+  function handleFormChange(key, value) {
+    setRegisterFormData({
+      ...registerFormData,
+      [key]: value,
+    });
+  }
 
   // TODO: CRIO_TASK_MODULE_REGISTER - Implement the register function
   /**
@@ -35,7 +49,43 @@ const Register = () => {
    *      "message": "Username is already taken"
    * }
    */
-  const register = async (formData) => {
+   const register = async (formData) => {
+    if (!validateInput(formData)) {
+      return;
+    }
+  
+    const fullApi = config.endpoint + "/auth/register";
+  
+    try {
+      setIsLoading(true);
+  
+      const payload = {
+        username: formData.username,
+        password: formData.password,
+      };
+  
+      const response = await axios.post(fullApi, payload);
+  
+      enqueueSnackbar("Registered successfully", { variant: "success" });
+    } catch (err) {
+      if (err?.response) {
+        if (err.response.status === 400 && err.response.data?.message) {
+          enqueueSnackbar(err.response.data.message, { variant: "error" });
+        } else {
+          enqueueSnackbar(
+            "Something went wrong. Check that the backend is running, reachable and returns valid JSON.",
+            { variant: "error" }
+          );
+        }
+      } else {
+        enqueueSnackbar(
+          "Something went wrong. Check that the backend is running, reachable and returns valid JSON.",
+          { variant: "error" }
+        );
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   // TODO: CRIO_TASK_MODULE_REGISTER - Implement user input validation logic
@@ -57,6 +107,25 @@ const Register = () => {
    * -    Check that confirmPassword field has the same value as password field - Passwords do not match
    */
   const validateInput = (data) => {
+    // enqueueSnackbar("Rfdsf", { variant: "warn" });
+    if(data.username === "") {
+      enqueueSnackbar("Username is a required field", { variant: "warn" });
+      return false;
+    } else if(data.username.length < 6) {
+      enqueueSnackbar("Username must be at least 6 characters", { variant: "warn" });
+      return false;
+    } else if(data.password === "") {
+      enqueueSnackbar("Password is a required field", { variant: "warn" });
+      return false;
+    } else if(data.password.length < 6) {
+      enqueueSnackbar("Password must be at least 6 characters", { variant: "warn" });
+      return false;
+    } else if(data.password !== data.confirmPassword) {
+      enqueueSnackbar("Passwords do not match", { variant: "warn" });
+      return false;
+    }
+
+    return true;
   };
 
   return (
@@ -77,6 +146,8 @@ const Register = () => {
             title="Username"
             name="username"
             placeholder="Enter Username"
+            value={ registerFormData.username }
+            onChange={(e) => handleFormChange("username", e.target.value)}
             fullWidth
           />
           <TextField
@@ -88,6 +159,8 @@ const Register = () => {
             helperText="Password must be atleast 6 characters length"
             fullWidth
             placeholder="Enter a password with minimum 6 characters"
+            value={ registerFormData.password }
+            onChange={(e) => handleFormChange("password", e.target.value)}
           />
           <TextField
             id="confirmPassword"
@@ -96,10 +169,25 @@ const Register = () => {
             name="confirmPassword"
             type="password"
             fullWidth
+            value={ registerFormData.confirmPassword }
+            onChange={(e) => handleFormChange("confirmPassword", e.target.value)}
           />
-           <Button className="button" variant="contained">
+          {!isLoading &&
+           <Button className="button" variant="contained" onClick={() => register(registerFormData)}>
             Register Now
            </Button>
+          }
+          {isLoading &&
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <CircularProgress />
+            </Box>
+          }
           <p className="secondary-action">
             Already have an account?{" "}
              <a className="link" href="#">
