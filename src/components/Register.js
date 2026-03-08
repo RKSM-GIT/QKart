@@ -2,11 +2,16 @@ import { Button, CircularProgress, Stack, TextField } from "@mui/material";
 import { Box } from "@mui/system";
 import axios from "axios";
 import { useSnackbar } from "notistack";
+<<<<<<< ours
 import React, { useEffect, useState } from "react";
+=======
+import React, { useState } from "react";
+>>>>>>> theirs
 import { config } from "../App";
 import Footer from "./Footer";
 import Header from "./Header";
 import "./Register.css";
+import { useHistory, Link } from "react-router-dom";
 
 const Register = () => {
   const { enqueueSnackbar } = useSnackbar();
@@ -49,6 +54,7 @@ const Register = () => {
    *      "message": "Username is already taken"
    * }
    */
+<<<<<<< ours
    const register = async (formData) => {
     if (!validateInput(formData)) {
       return;
@@ -89,6 +95,11 @@ const Register = () => {
   };
 
   // TODO: CRIO_TASK_MODULE_REGISTER - Implement user input validation logic
+=======
+  const register = async (formData) => {
+  };
+
+>>>>>>> theirs
   /**
    * Validate the input values so that any bad or illegal values are not passed to the backend.
    *
@@ -169,6 +180,7 @@ const Register = () => {
             name="confirmPassword"
             type="password"
             fullWidth
+<<<<<<< ours
             value={ registerFormData.confirmPassword }
             onChange={(e) => handleFormChange("confirmPassword", e.target.value)}
           />
@@ -193,6 +205,11 @@ const Register = () => {
              <a className="link" href="#">
               Login here
              </a>
+=======
+          />
+          <p className="secondary-action">
+            Already have an account?{" "}
+>>>>>>> theirs
           </p>
         </Stack>
       </Box>
