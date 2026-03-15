@@ -26,40 +26,57 @@ const Header = ({ children, hasHiddenAuthButtons }) => {
 
     return (
       <Box className="header">
-        <Box className="header-title">
+        <Box className="header-title" sx={{order: 1}}>
           <img src="logo_light.svg" alt="QKart-icon"></img>
         </Box>
-        { hasHiddenAuthButtons &&
-          <Button
-            className="explore-button"
-            startIcon={<ArrowBackIcon />}
-            variant="text"
-            onClick={() => history.push("/")}
+
+        {children && (
+          <Box
+            sx={{
+              width: { xs: "100%", md: "30vw" },
+              order: { xs: 3, md: 2 },
+              flexBasis: { xs: "100%", md: "auto" },
+              flexGrow: { md: 0 },
+              mt: { xs: 2, md: 0 }
+            }}
           >
-            Back to explore
-          </Button>
-        }
-        { !hasHiddenAuthButtons && !username &&
-          <Stack spacing={2} direction="row">
-            <Button variant="text" onClick={() => history.push("/login")}>
-              LOGIN
+            {children}
+          </Box>
+        )}
+
+        <Box sx={{ order: { xs: 2, md: 3 } }}>
+          { hasHiddenAuthButtons &&
+            <Button
+              className="explore-button"
+              startIcon={<ArrowBackIcon />}
+              variant="text"
+              onClick={() => history.push("/")}
+            >
+              Back to explore
             </Button>
-            <Button variant="contained" onClick={() => history.push("/register")}>
-              REGISTER
-            </Button>
-          </Stack>
-        }
-        { !hasHiddenAuthButtons && username &&
-          <Stack spacing={2} direction="row" alignItems="center">
-            <Avatar alt={username} src="/avatar.png" />
-          
-            <p>{username}</p>
-          
-            <Button variant="text" onClick={logout}>
-              LOGOUT
-            </Button>
-          </Stack>
-        }
+          }
+          { !hasHiddenAuthButtons && !username &&
+            <Stack spacing={2} direction="row">
+              <Button variant="text" onClick={() => history.push("/login")}>
+                LOGIN
+              </Button>
+              <Button variant="contained" onClick={() => history.push("/register")}>
+                REGISTER
+              </Button>
+            </Stack>
+          }
+          { !hasHiddenAuthButtons && username &&
+            <Stack spacing={2} direction="row" alignItems="center">
+              <Avatar alt={username} src="/avatar.png" />
+            
+              <p>{username}</p>
+            
+              <Button variant="text" onClick={logout}>
+                LOGOUT
+              </Button>
+            </Stack>
+          }
+        </Box>
       </Box>
     );
 };

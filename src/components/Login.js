@@ -27,7 +27,7 @@ const Login = () => {
     });
   }
 
-  // TODO: CRIO_TASK_MODULE_LOGIN - Fetch the API response
+  // DONE: CRIO_TASK_MODULE_LOGIN - Fetch the API response
   /**
    * Perform the Login API call
    * @param {{ username: string, password: string }} formData
@@ -53,7 +53,6 @@ const Login = () => {
    *
    */
   const login = async (formData) => {
-<<<<<<< ours
     if (!validateInput(formData)) {
       return;
     }
@@ -97,11 +96,7 @@ const Login = () => {
     }
   };
 
-  // TODO: CRIO_TASK_MODULE_LOGIN - Validate the input
-=======
-  };
-
->>>>>>> theirs
+  // DONE: CRIO_TASK_MODULE_LOGIN - Validate the input
   /**
    * Validate the input values so that any bad or illegal values are not passed to the backend.
    *
@@ -117,7 +112,6 @@ const Login = () => {
    * -    Check that password field is not an empty value - "Password is a required field"
    */
   const validateInput = (data) => {
-<<<<<<< ours
     if(data.username === "") {
       enqueueSnackbar("Username is a required field", { variant: "warn" });
       return false;
@@ -129,11 +123,7 @@ const Login = () => {
     return true;
   };
 
-  // TODO: CRIO_TASK_MODULE_LOGIN - Persist user's login information
-=======
-  };
-
->>>>>>> theirs
+  // DONE: CRIO_TASK_MODULE_LOGIN - Persist user's login information
   /**
    * Store the login information so that it can be used to identify the user in subsequent API calls
    *
