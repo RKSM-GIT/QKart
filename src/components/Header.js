@@ -21,7 +21,11 @@ const Header = ({ children, hasHiddenAuthButtons }) => {
 
       setUsername(undefined);
 
-      history.push("/");
+      if (history.location.pathname === "/") {
+        window.location.reload();
+      } else {
+        history.push("/");
+      }
     }
 
     return (

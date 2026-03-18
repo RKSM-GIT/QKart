@@ -12,19 +12,18 @@ import axios from "axios";
 import { useSnackbar } from "notistack";
 import React, { useEffect, useState } from "react";
 import { config } from "../App";
+import Cart from "./Cart";
 import Footer from "./Footer";
 import Header from "./Header";
-<<<<<<< ours
 import ProductCard from "./ProductCard";
 import "./Products.css";
 
 // Definition of Data Structures used
 /**
  * @typedef {Object} Product - Data on product available to buy
- * 
  * @property {string} name - The name or title of the product
-=======
-import "./Products.css";
+ * @property {string} productId - Unique ID for the product
+*/
 
 
 /**
@@ -32,13 +31,11 @@ import "./Products.css";
  * 
  * @property {string} name - The name or title of the product in cart
  * @property {string} qty - The quantity of product added to cart
->>>>>>> theirs
  * @property {string} category - The category that the product belongs to
  * @property {number} cost - The price to buy the product
  * @property {number} rating - The aggregate rating of the product (integer out of five)
  * @property {string} image - Contains URL for the product image
-<<<<<<< ours
- * @property {string} _id - Unique ID for the product
+ * @property {string} _id - Unique ID for the product * 
  */
 
 
@@ -50,15 +47,105 @@ const Products = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [debounceId, setDeboundId] = useState(undefined);
+  const [username, setUsername] = useState(undefined);
+  const [cartItems, setCartItems] = useState([]);
+
+  // Update Cart
+  const updateCartApi = async (productId, qty=1) => {
+    const apiUrl = `${config.endpoint}/cart`;
+    const token = localStorage.getItem("token");
+
+    try {
+      const res = await axios.post(
+        apiUrl,
+        { productId, qty },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch(err) {
+      console.log("Error while fetching Cart: ", err);
+      if(err.response) {
+        // 4xx
+        enqueueSnackbar(err.response.data.message, { variant: "error" });
+      } else {
+        // 5xx
+        enqueueSnackbar(
+          "Something went wrong. Check that the backend is running, reachable and returns valid JSON.",
+          { variant: "error" }
+        );
+      }
+
+      return null;
+    }
+  }
+
+  // Item in cart
+  const isItemInCart = (productId) => {
+    return cartItems.some(item => item.productId === productId);
+  }
+
+  const addToCart = async (productId) => {
+    if(!username) {
+      enqueueSnackbar("Login to add an item to the Cart", { variant: "warning" });
+      return;
+    }
+
+    if(isItemInCart(productId)) {
+      enqueueSnackbar("Item already in cart. Use the cart sidebar to update quantity or remove item.", { variant: "warning" });
+      return;
+    }
+
+    const updatedCart = await updateCartApi(productId);
+    if(updatedCart !== null) {
+      setCartItems(updatedCart);
+    }
+  }
+
+  const handleQuantity = async (productId, qty) => {
+    const updatedCart = await updateCartApi(productId, qty);
+    if(updatedCart !== null) {
+      setCartItems(updatedCart);
+    }
+  }
+
+  // Fetch Cart
+  const fetchCart = async () => {
+    const apiUrl = `${config.endpoint}/cart`;
+    const token = localStorage.getItem("token");
+
+    try {
+      const res = await axios.get(
+        apiUrl,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch(err) {
+      console.log("Error while fetching Cart: ", err);
+      if(err.response) {
+        // 4xx
+        enqueueSnackbar(err.response.data.message, { variant: "error" });
+      } else {
+        // 5xx
+        enqueueSnackbar(
+          "Something went wrong. Check that the backend is running, reachable and returns valid JSON.",
+          { variant: "error" }
+        );
+      }
+      return [];
+    }
+  }
 
   // DONE: CRIO_TASK_MODULE_PRODUCTS - Fetch products data and store it
-=======
- * @property {string} productId - Unique ID for the product
- */
-
-const Products = () => {
-
->>>>>>> theirs
   /**
    * Make API call to get the products list and store it to display the products
    *
@@ -96,7 +183,6 @@ const Products = () => {
    * }
    */
   const performAPICall = async () => {
-<<<<<<< ours
     const apiUrl = `${config.endpoint}/products`
 
     try {
@@ -119,10 +205,6 @@ const Products = () => {
   };
 
   // DONE: CRIO_TASK_MODULE_PRODUCTS - Implement search logic
-=======
-  };
-
->>>>>>> theirs
   /**
    * Definition for search handler
    * This is the function that is called on adding new search keys
@@ -137,7 +219,6 @@ const Products = () => {
    *
    */
   const performSearch = async (text) => {
-<<<<<<< ours
     const apiUrl = `${config.endpoint}/products/search?value=${text}`;
 
     try {
@@ -164,11 +245,7 @@ const Products = () => {
     }
   };
 
-  // TODO: CRIO_TASK_MODULE_PRODUCTS - Optimise API calls with debounce search implementation
-=======
-  };
-
->>>>>>> theirs
+  // DONE: CRIO_TASK_MODULE_PRODUCTS - Optimise API calls with debounce search implementation
   /**
    * Definition for debounce handler
    * With debounce, this is the function to be called whenever the user types text in the searchbar field
@@ -181,7 +258,6 @@ const Products = () => {
    *
    */
   const debounceSearch = (event, debounceTimeout) => {
-<<<<<<< ours
     const value = event.target.value;
     setSearchValue(value);
 
@@ -210,128 +286,23 @@ const Products = () => {
       setIsLoading(false);
     }
     fetchAndSetProducts();
+
+    setUsername(localStorage.getItem("username"));
   }, []);
-=======
-  };
 
-
-  /**
-   * Perform the API call to fetch the user's cart and return the response
-   *
-   * @param {string} token - Authentication token returned on login
-   *
-   * @returns { Array.<{ productId: string, qty: number }> | null }
-   *    The response JSON object
-   *
-   * Example for successful response from backend:
-   * HTTP 200
-   * [
-   *      {
-   *          "productId": "KCRwjF7lN97HnEaY",
-   *          "qty": 3
-   *      },
-   *      {
-   *          "productId": "BW0jAAeDJmlZCF8i",
-   *          "qty": 1
-   *      }
-   * ]
-   *
-   * Example for failed response from backend:
-   * HTTP 401
-   * {
-   *      "success": false,
-   *      "message": "Protected route, Oauth2 Bearer token not found"
-   * }
-   */
-  const fetchCart = async (token) => {
-    if (!token) return;
-
-    try {
-      // TODO: CRIO_TASK_MODULE_CART - Pass Bearer token inside "Authorization" header to get data from "GET /cart" API and return the response data
-    } catch (e) {
-      if (e.response && e.response.status === 400) {
-        enqueueSnackbar(e.response.data.message, { variant: "error" });
-      } else {
-        enqueueSnackbar(
-          "Could not fetch cart details. Check that the backend is running, reachable and returns valid JSON.",
-          {
-            variant: "error",
-          }
-        );
+  useEffect(() => {
+    if(username) {
+      const fetchCartItems = async () => {
+        const cartRes = await fetchCart();
+        setCartItems(cartRes);
       }
-      return null;
+      fetchCartItems();
     }
-  };
-
-
-  // TODO: CRIO_TASK_MODULE_CART - Return if a product already exists in the cart
-  /**
-   * Return if a product already is present in the cart
-   *
-   * @param { Array.<{ productId: String, quantity: Number }> } items
-   *    Array of objects with productId and quantity of products in cart
-   * @param { String } productId
-   *    Id of a product to be checked
-   *
-   * @returns { Boolean }
-   *    Whether a product of given "productId" exists in the "items" array
-   *
-   */
-  const isItemInCart = (items, productId) => {
-  };
-
-  /**
-   * Perform the API call to add or update items in the user's cart and update local cart data to display the latest cart
-   *
-   * @param {string} token
-   *    Authentication token returned on login
-   * @param { Array.<{ productId: String, quantity: Number }> } items
-   *    Array of objects with productId and quantity of products in cart
-   * @param { Array.<Product> } products
-   *    Array of objects with complete data on all available products
-   * @param {string} productId
-   *    ID of the product that is to be added or updated in cart
-   * @param {number} qty
-   *    How many of the product should be in the cart
-   * @param {boolean} options
-   *    If this function was triggered from the product card's "Add to Cart" button
-   *
-   * Example for successful response from backend:
-   * HTTP 200 - Updated list of cart items
-   * [
-   *      {
-   *          "productId": "KCRwjF7lN97HnEaY",
-   *          "qty": 3
-   *      },
-   *      {
-   *          "productId": "BW0jAAeDJmlZCF8i",
-   *          "qty": 1
-   *      }
-   * ]
-   *
-   * Example for failed response from backend:
-   * HTTP 404 - On invalid productId
-   * {
-   *      "success": false,
-   *      "message": "Product doesn't exist"
-   * }
-   */
-  const addToCart = async (
-    token,
-    items,
-    products,
-    productId,
-    qty,
-    options = { preventDuplicate: false }
-  ) => {
-  };
-
->>>>>>> theirs
+  }, [username]);
 
   return (
     <div>
       <Header>
-<<<<<<< ours
         {/* DONE: CRIO_TASK_MODULE_PRODUCTS - Display search bar in the header for Products page */}
         <TextField
           fullWidth
@@ -359,70 +330,69 @@ const Products = () => {
         </Grid>
       </Grid>
 
-      { !isLoading && products.length > 0 &&
-        (<Grid
-          container
-          rowSpacing={3}
-          columnSpacing={{ xs: 1, sm: 2, md: 3 }}
-          sx={{ p: { xs: 1, md: 2 } }}
-        >
-          {products.map((product) => (
-            <Grid item xs={6} md={3} key={product._id}>
-              <ProductCard product={product} />
+      <Grid container spacing={2} sx={{ p: { xs: 1, md: 2 } }}>
+  
+        {/* LEFT: Products Section */}
+        <Grid item xs={12} md={username ? 9 : 12}>
+          
+          { !isLoading && products.length > 0 && (
+            <Grid
+              container
+              rowSpacing={3}
+              columnSpacing={{ xs: 1, sm: 2, md: 3 }}
+            >
+              {products.map((product) => (
+                <Grid item xs={6} md={4} key={product._id}>
+                  <ProductCard product={product} handleAddToCart={() => addToCart(product._id)} />
+                </Grid>
+              ))}
             </Grid>
-          ))}
-        </Grid>)
-      }
-      { !isLoading && products.length === 0 &&
-        (<Box
-          sx={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            height: "60vh",
-            textAlign: "center",
-          }}
-        >
-          <Stack spacing={2} alignItems="center">
-            <SentimentDissatisfied sx={{ fontSize: 60, color: "grey.500" }} />
-            <Box sx={{ fontSize: "1.2rem", color: "grey.600", fontWeight: 500 }}>
-              No products found
+          )}
+
+          { !isLoading && products.length === 0 && (
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                height: "60vh",
+                textAlign: "center",
+              }}
+            >
+              <Stack spacing={2} alignItems="center">
+                <SentimentDissatisfied sx={{ fontSize: 60, color: "grey.500" }} />
+                <Box sx={{ fontSize: "1.2rem", color: "grey.600", fontWeight: 500 }}>
+                  No products found
+                </Box>
+              </Stack>
             </Box>
-          </Stack>
-        </Box>)
-      }
-      { isLoading && 
-        <Box
-          display="flex"
-          flexDirection="column"
-          alignItems="center"
-          justifyContent="center"
-          my={10}
-        >
-          <CircularProgress />
-          <Typography mt={2}>Loading Products</Typography>
-        </Box>
-      }
-=======
+          )}
 
-      </Header>
+          { isLoading && (
+            <Box
+              display="flex"
+              flexDirection="column"
+              alignItems="center"
+              justifyContent="center"
+              my={10}
+            >
+              <CircularProgress />
+              <Typography mt={2}>Loading Products</Typography>
+            </Box>
+          )}
 
-      <TextField
-        className="search-mobile"
-        size="small"
-        fullWidth
-        InputProps={{
-          endAdornment: (
-            <InputAdornment position="end">
-              <Search color="primary" />
-            </InputAdornment>
-          ),
-        }}
-        placeholder="Search for items/categories"
-        name="search"
-      />
-        {/* TODO: CRIO_TASK_MODULE_CART - Display the Cart component */}
->>>>>>> theirs
+        </Grid>
+
+        {/* RIGHT: Cart Section */}
+        {username && (
+          <Grid item xs={12} md={3}>
+            <Cart products={products} items={cartItems} handleQuantity={handleQuantity} />
+          </Grid>
+        )}
+
+      </Grid>
+
+
       <Footer />
     </div>
   );

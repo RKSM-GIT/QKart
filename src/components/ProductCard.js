@@ -30,7 +30,7 @@ const ProductCard = ({ product, handleAddToCart }) => {
         <Rating name="product-rating" value={product.rating} precision={0.5} readOnly className="card-text"/>
       </CardContent>
       <CardActions className="card-actions">
-        <Button className="card-button" variant="contained"><AddShoppingCartOutlined className="add-card-icon" />ADD TO CART</Button>
+        <Button onClick={handleAddToCart} className="card-button" variant="contained"><AddShoppingCartOutlined className="add-card-icon" />ADD TO CART</Button>
       </CardActions>
     </Card>
   );

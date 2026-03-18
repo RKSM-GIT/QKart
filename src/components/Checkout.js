@@ -46,7 +46,85 @@ import Header from "./Header";
 
 const Checkout = () => {
 
+  const { enqueueSnackbar } = useSnackbar();
 
+  const [products, setProducts] = useState([]);
+  const [items, setItems] = useState([]);
+  const [username, setUsername] = useState(undefined);
+
+  // Fetch Cart
+  const fetchCart = async () => {
+    const apiUrl = `${config.endpoint}/cart`;
+    const token = localStorage.getItem("token");
+
+    try {
+      const res = await axios.get(
+        apiUrl,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch(err) {
+      console.log("Error while fetching Cart: ", err);
+      if(err.response) {
+        // 4xx
+        enqueueSnackbar(err.response.data.message, { variant: "error" });
+      } else {
+        // 5xx
+        enqueueSnackbar(
+          "Something went wrong. Check that the backend is running, reachable and returns valid JSON.",
+          { variant: "error" }
+        );
+      }
+      return [];
+    }
+  }
+
+  const performAPICall = async () => {
+    const apiUrl = `${config.endpoint}/products`
+
+    try {
+      const res = await axios.get(apiUrl);
+      return res.data;
+    } catch(err) {
+      console.log("Error while fetching products: ", err);
+      if(err.response) {
+        // 4xx
+        enqueueSnackbar(err.response.data.message, { variant: "error" });
+      } else {
+        // 5xx
+        enqueueSnackbar(
+          "Something went wrong. Check that the backend is running, reachable and returns valid JSON.",
+          { variant: "error" }
+        );
+      }
+      return [];
+    }
+  };
+
+  useEffect(() => {
+    const fetchAndSetProducts = async () => {
+      const productsRes = await performAPICall();
+      setProducts(productsRes);
+    }
+    fetchAndSetProducts();
+
+    setUsername(localStorage.getItem("username"));
+  }, []);
+
+  useEffect(() => {
+    if(username) {
+      const fetchCartItems = async () => {
+        const cartRes = await fetchCart();
+        setItems(cartRes);
+      }
+      fetchCartItems();
+    }
+  }, [username]);
 
 
 
@@ -84,7 +162,7 @@ const Checkout = () => {
             <Box my="1rem">
               <Typography>Wallet</Typography>
               <Typography>
-                Pay ${getTotalCartValue(items)} of available $
+                Pay ${getTotalCartValue(generateCartItemsFrom(items, products))} of available $
                 {localStorage.getItem("balance")}
               </Typography>
             </Box>
