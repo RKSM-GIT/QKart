@@ -4,13 +4,10 @@ import {
   ShoppingCart,
   ShoppingCartOutlined,
 } from "@mui/icons-material";
-import { Button, IconButton, Stack } from "@mui/material";
+import { TextField } from "@mui/material";
+import { Button, IconButton, Stack, Typography } from "@mui/material";
 import { Box } from "@mui/system";
-<<<<<<< ours
 import React, { useEffect, useState } from "react";
-=======
-import React from "react";
->>>>>>> theirs
 import { useHistory } from "react-router-dom";
 import "./Cart.css";
 
@@ -69,12 +66,7 @@ export const generateCartItemsFrom = (cartData, productsData) => {
  *
  */
 export const getTotalCartValue = (items = []) => {
-<<<<<<< ours
   return items.reduce((prev, item) => prev + item.cost * (+item.qty), 0);
-};
-
-
-=======
 };
 
 // TODO: CRIO_TASK_MODULE_CHECKOUT - Implement function to return total cart quantity
@@ -89,10 +81,10 @@ export const getTotalCartValue = (items = []) => {
  *
  */
 export const getTotalItems = (items = []) => {
+  return items.reduce((prev, item) => prev + (+item.qty), 0);
 };
 
 // TODO: CRIO_TASK_MODULE_CHECKOUT - Add static quantity view for Checkout page cart
->>>>>>> theirs
 /**
  * Component to display the current quantity for a product and + and - buttons to update product quantity on cart
  * 
@@ -113,18 +105,28 @@ const ItemQuantity = ({
   value,
   handleAdd,
   handleDelete,
+  isReadOnly = false,
 }) => {
   return (
     <Stack direction="row" alignItems="center">
-      <IconButton size="small" color="primary" onClick={handleDelete}>
-        <RemoveOutlined />
-      </IconButton>
-      <Box padding="0.5rem" data-testid="item-qty">
-        {value}
-      </Box>
-      <IconButton size="small" color="primary" onClick={handleAdd}>
-        <AddOutlined />
-      </IconButton>
+      {!isReadOnly && (
+        <>
+          <IconButton size="small" color="primary" onClick={handleDelete}>
+            <RemoveOutlined />
+          </IconButton>
+          <Box padding="0.5rem" data-testid="item-qty">
+            {value}
+          </Box>
+          <IconButton size="small" color="primary" onClick={handleAdd}>
+            <AddOutlined />
+          </IconButton>
+        </>
+      )}
+      {isReadOnly && (
+        <Box padding="0.5rem" data-testid="item-qty">
+          Qty: {value}
+        </Box>
+      )}
     </Stack>
   );
 };
@@ -149,9 +151,9 @@ const Cart = ({
   products,
   items = [],
   handleQuantity,
+  isReadOnly = false,
 }) => {
 
-<<<<<<< ours
   const history = useHistory();
   const [cartItems, setCartItems] = useState([]);
 
@@ -162,9 +164,6 @@ const Cart = ({
   }, [items]);
 
   if (!cartItems.length) {
-=======
-  if (!items.length) {
->>>>>>> theirs
     return (
       <Box className="cart empty">
         <ShoppingCartOutlined className="empty-cart-icon" />
@@ -209,6 +208,7 @@ const Cart = ({
                     value={cartItem.qty}
                     handleAdd={() => handleQuantity(cartItem.productId, cartItem.qty+1)}
                     handleDelete={() => handleQuantity(cartItem.productId, cartItem.qty-1)}
+                    isReadOnly={isReadOnly}
                   />
                   <Box padding="0.5rem" fontWeight="700">
                       ${cartItem.cost}
@@ -234,29 +234,56 @@ const Cart = ({
             alignSelf="center"
             data-testid="cart-total"
           >
-<<<<<<< ours
             ${getTotalCartValue(cartItems)}
           </Box>
         </Box>
 
-        <Box display="flex" justifyContent="flex-end" className="cart-footer">
-          <Button
-            color="primary"
-            variant="contained"
-            startIcon={<ShoppingCart />}
-            className="checkout-btn"
-            onClick={() => history.push("/checkout")}
-          >
-            Checkout
-          </Button>
-        </Box>
-=======
-            ${getTotalCartValue(items)}
+        {!isReadOnly && (
+          <Box display="flex" justifyContent="flex-end" className="cart-footer">
+            <Button
+              color="primary"
+              variant="contained"
+              startIcon={<ShoppingCart />}
+              className="checkout-btn"
+              onClick={() => history.push("/checkout")}
+            >
+              Checkout
+            </Button>
+          </Box>
+        )}
+      </Box>
+
+      {isReadOnly && (
+        <Box className="cart" padding="1rem">
+          <Typography variant="h6" fontWeight="bold" gutterBottom>
+            Order Details
+          </Typography>
+
+          <Box display="flex" justifyContent="space-between" my={1}>
+            <Typography variant="body1">Products</Typography>
+            <Typography variant="body1">{getTotalItems(cartItems)}</Typography>
+          </Box>
+
+          <Box display="flex" justifyContent="space-between" my={1}>
+            <Typography variant="body1">Subtotal</Typography>
+            <Typography variant="body1">${getTotalCartValue(cartItems)}</Typography>
+          </Box>
+
+          <Box display="flex" justifyContent="space-between" my={1}>
+            <Typography variant="body1">Shipping Charges</Typography>
+            <Typography variant="body1">$0</Typography>
+          </Box>
+
+          <Box display="flex" justifyContent="space-between" mt={2}>
+            <Typography variant="subtitle1" fontWeight="bold">
+              Total
+            </Typography>
+            <Typography variant="subtitle1" fontWeight="bold">
+              ${getTotalCartValue(cartItems)}
+            </Typography>
           </Box>
         </Box>
-
->>>>>>> theirs
-      </Box>
+      )}
     </>
   );
 };

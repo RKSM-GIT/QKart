@@ -42,97 +42,6 @@ import Header from "./Header";
  * @property {string} productId - Unique ID for the product
  */
 
-<<<<<<< ours
-
-
-const Checkout = () => {
-
-  const { enqueueSnackbar } = useSnackbar();
-
-  const [products, setProducts] = useState([]);
-  const [items, setItems] = useState([]);
-  const [username, setUsername] = useState(undefined);
-
-  // Fetch Cart
-  const fetchCart = async () => {
-    const apiUrl = `${config.endpoint}/cart`;
-    const token = localStorage.getItem("token");
-
-    try {
-      const res = await axios.get(
-        apiUrl,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      return res.data;
-    } catch(err) {
-      console.log("Error while fetching Cart: ", err);
-      if(err.response) {
-        // 4xx
-        enqueueSnackbar(err.response.data.message, { variant: "error" });
-      } else {
-        // 5xx
-        enqueueSnackbar(
-          "Something went wrong. Check that the backend is running, reachable and returns valid JSON.",
-          { variant: "error" }
-        );
-      }
-      return [];
-    }
-  }
-
-  const performAPICall = async () => {
-    const apiUrl = `${config.endpoint}/products`
-
-    try {
-      const res = await axios.get(apiUrl);
-      return res.data;
-    } catch(err) {
-      console.log("Error while fetching products: ", err);
-      if(err.response) {
-        // 4xx
-        enqueueSnackbar(err.response.data.message, { variant: "error" });
-      } else {
-        // 5xx
-        enqueueSnackbar(
-          "Something went wrong. Check that the backend is running, reachable and returns valid JSON.",
-          { variant: "error" }
-        );
-      }
-      return [];
-    }
-  };
-
-  useEffect(() => {
-    const fetchAndSetProducts = async () => {
-      const productsRes = await performAPICall();
-      setProducts(productsRes);
-    }
-    fetchAndSetProducts();
-
-    setUsername(localStorage.getItem("username"));
-  }, []);
-
-  useEffect(() => {
-    if(username) {
-      const fetchCartItems = async () => {
-        const cartRes = await fetchCart();
-        setItems(cartRes);
-      }
-      fetchCartItems();
-    }
-  }, [username]);
-
-
-
-
-
-
-=======
 /**
  * @typedef {Object} Address - Data on added address
  *
@@ -174,7 +83,7 @@ const Checkout = () => {
  *    JSX for the Add new address view
  *
  */
-const AddNewAddressView = ({
+ const AddNewAddressView = ({
   token,
   newAddress,
   handleNewAddress,
@@ -186,15 +95,24 @@ const AddNewAddressView = ({
         multiline
         minRows={4}
         placeholder="Enter your complete address"
+        value={newAddress.value}
+        onChange={(e) => handleNewAddress({...newAddress, value: e.target.value})}
       />
       <Stack direction="row" my="1rem">
         <Button
           variant="contained"
+          onClick={async () => {
+            await addAddress(token, newAddress);
+          }}
         >
           Add
         </Button>
         <Button
           variant="text"
+          onClick={() => {handleNewAddress({
+            ...newAddress,
+            isAddingNewAddress: false,
+          })}}
         >
           Cancel
         </Button>
@@ -343,8 +261,18 @@ const Checkout = () => {
    */
   const addAddress = async (token, newAddress) => {
     try {
-      // TODO: CRIO_TASK_MODULE_CHECKOUT - Add new address to the backend and display the latest list of addresses
+      // DONE: CRIO_TASK_MODULE_CHECKOUT - Add new address to the backend and display the latest list of addresses
+      const response = await axios.post(`${config.endpoint}/user/addresses`, 
+        { address: newAddress.value },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+      });
 
+      setAddresses({...addresses, all: response.data });
+      setNewAddress({isAddingNewAddress: false, value: ""});
+      return response.data;
     } catch (e) {
       if (e.response) {
         enqueueSnackbar(e.response.data.message, { variant: "error" });
@@ -356,6 +284,7 @@ const Checkout = () => {
           }
         );
       }
+      return null;
     }
   };
 
@@ -395,8 +324,16 @@ const Checkout = () => {
    */
   const deleteAddress = async (token, addressId) => {
     try {
-      // TODO: CRIO_TASK_MODULE_CHECKOUT - Delete selected address from the backend and display the latest list of addresses
+      // DONE: CRIO_TASK_MODULE_CHECKOUT - Delete selected address from the backend and display the latest list of addresses
+      const response = await axios.delete(`${config.endpoint}/user/addresses/${addressId}`, 
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+      });
 
+      setAddresses({...addresses, all: response.data });
+      return response.data;
     } catch (e) {
       if (e.response) {
         enqueueSnackbar(e.response.data.message, { variant: "error" });
@@ -408,6 +345,7 @@ const Checkout = () => {
           }
         );
       }
+      return null;
     }
   };
 
@@ -437,6 +375,21 @@ const Checkout = () => {
    *
    */
   const validateRequest = (items, addresses) => {
+    const balance = +localStorage.getItem("balance");
+    const total = getTotalCartValue(items);
+
+    if(balance < total) {
+      enqueueSnackbar("You do not have enough balance in your wallet for this purchase", {variant: "warning"});
+      return false;
+    } else if(addresses.all.length === 0) {
+      enqueueSnackbar("Please add a new address before proceeding.", {variant: "warning"});
+      return false;
+    } else if(!addresses.all.some(addressItem => addressItem._id === addresses.selected)) {
+      enqueueSnackbar("Please select one shipping address to proceed.", {variant: "warning"});
+      return false;
+    }
+
+    return true;
   };
 
   // TODO: CRIO_TASK_MODULE_CHECKOUT
@@ -472,13 +425,51 @@ const Checkout = () => {
    *
    */
   const performCheckout = async (token, items, addresses) => {
+    if(!validateRequest(items, addresses)) {
+      return;
+    }
+
+    const apiUrl = `${config.endpoint}/cart/checkout`;
+    const total = getTotalCartValue(items);
+    const balance = localStorage.getItem("balance");
+    const newBalance = JSON.stringify(balance - total);
+
+    try {
+      const response = await axios.post(apiUrl,
+        { addressId: addresses.selected },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+      });
+
+      localStorage.setItem("balance", newBalance);
+      enqueueSnackbar("Order placed successfully", {variant: "success"});
+      history.push("/thanks");
+    } catch(e) {
+      if (e.response) {
+        enqueueSnackbar(e.response.data.message, { variant: "error" });
+      } else {
+        enqueueSnackbar(
+          "Could not delete this address. Check that the backend is running, reachable and returns valid JSON.",
+          {
+            variant: "error",
+          }
+        );
+      }
+    }
   };
 
-  // TODO: CRIO_TASK_MODULE_CHECKOUT - Fetch addressses if logged in, otherwise show info message and redirect to Products page
-
+  // DONE: CRIO_TASK_MODULE_CHECKOUT - Fetch addressses if logged in, otherwise show info message and redirect to Products page
 
   // Fetch products and cart data on page load
   useEffect(() => {
+
+    if(!token) {
+      enqueueSnackbar("You must be logged in to access checkout page", {variant: "info"});
+      history.push("/login");
+    }
+
     const onLoadHandler = async () => {
       const productsData = await getProducts();
 
@@ -488,15 +479,18 @@ const Checkout = () => {
         const cartDetails = await generateCartItemsFrom(cartData, productsData);
         setItems(cartDetails);
       }
+
+      await getAddresses(token);
     };
     onLoadHandler();
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
->>>>>>> theirs
 
   return (
     <>
       <Header />
+
       <Grid container>
         <Grid item xs={12} md={9}>
           <Box className="shipping-container" minHeight="100vh">
@@ -508,40 +502,64 @@ const Checkout = () => {
               have to enter the shipping address manually with every order.
               Select the address you want to get your order delivered.
             </Typography>
-            <Divider />
-            <Box>
-<<<<<<< ours
-            </Box>
 
-=======
+            <Divider />
+
+            <Box>
               {/* TODO: CRIO_TASK_MODULE_CHECKOUT - Display list of addresses and corresponding "Delete" buttons, if present, of which 1 can be selected */}
-               <Typography my="1rem">
-                 No addresses found for this account. Please add one to proceed
-               </Typography>
+              {addresses.all.length > 0 && (
+                <Stack>
+                  {addresses.all.map(addressItem => (
+                    <Box 
+                      onClick={() => setAddresses({...addresses, selected: addressItem._id})} 
+                      className={"address-item " + (addressItem._id === addresses.selected ? "selected" : "not-selected")}
+                      key={addressItem._id}
+                    >
+                      <Typography variant="body1">{addressItem.address}</Typography>
+                      <Button
+                        startIcon={<Delete />}
+                        variant="text"
+                        onClick={() => deleteAddress(token, addressItem._id)}
+                      >
+                        DELETE
+                      </Button>
+                    </Box>
+                  ))}
+                </Stack>
+              )}
+              
+              {addresses.all.length === 0 && (
+                <Typography my="1rem">
+                  No addresses found for this account. Please add one to proceed
+                </Typography>
+              )}
             </Box>
 
             {/* TODO: CRIO_TASK_MODULE_CHECKOUT - Dislay either "Add new address" button or the <AddNewAddressView> component to edit the currently selected address */}
-            <Button
-                color="primary"
-                variant="contained"
-                id="add-new-btn"
-                size="large"
-                onClick={() => {
-                  setNewAddress((currNewAddress) => ({
-                    ...currNewAddress,
-                    isAddingNewAddress: true,
-                  }));
-                }}
-              >
-                Add new address
-            </Button>
-            <AddNewAddressView
-                token={token}
-                newAddress={newAddress}
-                handleNewAddress={setNewAddress}
-                addAddress={addAddress}
-            />
->>>>>>> theirs
+            {!newAddress.isAddingNewAddress && (
+              <Button
+                  color="primary"
+                  variant="contained"
+                  id="add-new-btn"
+                  size="large"
+                  onClick={() => {
+                    setNewAddress((currNewAddress) => ({
+                      ...currNewAddress,
+                      isAddingNewAddress: true,
+                    }));
+                  }}
+                >
+                  Add new address
+              </Button>
+            )}
+            {newAddress.isAddingNewAddress && (
+              <AddNewAddressView
+                  token={token}
+                  newAddress={newAddress}
+                  handleNewAddress={setNewAddress}
+                  addAddress={addAddress}
+              />
+            )}
 
             <Typography color="#3C3C3C" variant="h4" my="1rem">
               Payment
@@ -554,11 +572,7 @@ const Checkout = () => {
             <Box my="1rem">
               <Typography>Wallet</Typography>
               <Typography>
-<<<<<<< ours
                 Pay ${getTotalCartValue(generateCartItemsFrom(items, products))} of available $
-=======
-                Pay ${getTotalCartValue(items)} of available $
->>>>>>> theirs
                 {localStorage.getItem("balance")}
               </Typography>
             </Box>
@@ -566,15 +580,18 @@ const Checkout = () => {
             <Button
               startIcon={<CreditCard />}
               variant="contained"
+              onClick={() => performCheckout(token, items, addresses)}
             >
               PLACE ORDER
             </Button>
           </Box>
         </Grid>
+        
         <Grid item xs={12} md={3} bgcolor="#E9F5E1">
           <Cart isReadOnly products={products} items={items} />
         </Grid>
       </Grid>
+
       <Footer />
     </>
   );
