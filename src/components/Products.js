@@ -12,6 +12,7 @@ import axios from "axios";
 import { useSnackbar } from "notistack";
 import React, { useEffect, useState } from "react";
 import { config } from "../App";
+<<<<<<< ours
 import Cart from "./Cart";
 import Footer from "./Footer";
 import Header from "./Header";
@@ -25,6 +26,12 @@ import "./Products.css";
  * @property {string} productId - Unique ID for the product
 */
 
+=======
+import Footer from "./Footer";
+import Header from "./Header";
+import "./Products.css";
+
+>>>>>>> theirs
 
 /**
  * @typedef {Object} CartItem -  - Data on product added to cart
@@ -35,6 +42,7 @@ import "./Products.css";
  * @property {number} cost - The price to buy the product
  * @property {number} rating - The aggregate rating of the product (integer out of five)
  * @property {string} image - Contains URL for the product image
+<<<<<<< ours
  * @property {string} _id - Unique ID for the product * 
  */
 
@@ -146,6 +154,13 @@ const Products = () => {
   }
 
   // DONE: CRIO_TASK_MODULE_PRODUCTS - Fetch products data and store it
+=======
+ * @property {string} productId - Unique ID for the product
+ */
+
+const Products = () => {
+
+>>>>>>> theirs
   /**
    * Make API call to get the products list and store it to display the products
    *
@@ -183,6 +198,7 @@ const Products = () => {
    * }
    */
   const performAPICall = async () => {
+<<<<<<< ours
     const apiUrl = `${config.endpoint}/products`
 
     try {
@@ -205,6 +221,10 @@ const Products = () => {
   };
 
   // DONE: CRIO_TASK_MODULE_PRODUCTS - Implement search logic
+=======
+  };
+
+>>>>>>> theirs
   /**
    * Definition for search handler
    * This is the function that is called on adding new search keys
@@ -219,6 +239,7 @@ const Products = () => {
    *
    */
   const performSearch = async (text) => {
+<<<<<<< ours
     const apiUrl = `${config.endpoint}/products/search?value=${text}`;
 
     try {
@@ -246,6 +267,10 @@ const Products = () => {
   };
 
   // DONE: CRIO_TASK_MODULE_PRODUCTS - Optimise API calls with debounce search implementation
+=======
+  };
+
+>>>>>>> theirs
   /**
    * Definition for debounce handler
    * With debounce, this is the function to be called whenever the user types text in the searchbar field
@@ -258,6 +283,7 @@ const Products = () => {
    *
    */
   const debounceSearch = (event, debounceTimeout) => {
+<<<<<<< ours
     const value = event.target.value;
     setSearchValue(value);
 
@@ -299,10 +325,20 @@ const Products = () => {
       fetchCartItems();
     }
   }, [username]);
+=======
+  };
+
+
+
+
+
+
+>>>>>>> theirs
 
   return (
     <div>
       <Header>
+<<<<<<< ours
         {/* DONE: CRIO_TASK_MODULE_PRODUCTS - Display search bar in the header for Products page */}
         <TextField
           fullWidth
@@ -393,6 +429,25 @@ const Products = () => {
       </Grid>
 
 
+=======
+
+      </Header>
+
+      <TextField
+        className="search-mobile"
+        size="small"
+        fullWidth
+        InputProps={{
+          endAdornment: (
+            <InputAdornment position="end">
+              <Search color="primary" />
+            </InputAdornment>
+          ),
+        }}
+        placeholder="Search for items/categories"
+        name="search"
+      />
+>>>>>>> theirs
       <Footer />
     </div>
   );
